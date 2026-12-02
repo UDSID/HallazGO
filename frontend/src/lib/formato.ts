@@ -63,7 +63,8 @@ export function folio(id: number) {
  *  También es la lista de íconos que ofrece el admin al crear una categoría. */
 export const ICONOS_CATEGORIA: Record<string, string> = {
   laptop: '💻',
-  'id-card': '🪪',
+  // 📄 y no 🪪: 🪪 es de Emoji 14 (2021) y Windows 10 lo muestra como un cuadro vacío.
+  'id-card': '📄',
   'credit-card': '💳',
   key: '🔑',
   shirt: '👕',
