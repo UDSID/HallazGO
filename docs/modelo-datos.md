@@ -34,7 +34,7 @@ Base de datos **`hallazgo_ud`** en PostgreSQL 18, un solo esquema (`public`), 15
 ### Publicaciones
 | Tabla | Para qué | Claves y reglas |
 |---|---|---|
-| `publicacion` | Objetos PERDIDOS y ENCONTRADOS | Estado según la máquina de estados (§6.1 de `CLAUDE.md`). `oculta` = moderación. `busqueda` es una columna **generada** (tsvector en español, título con más peso que la descripción) con índice GIN. `fecha_suceso` no puede ser posterior a `fecha_creacion` |
+| `publicacion` | Objetos PERDIDOS y ENCONTRADOS | Estado según la máquina de estados. `oculta` = moderación. `busqueda` es una columna **generada** (tsvector en español, título con más peso que la descripción) con índice GIN. `fecha_suceso` no puede ser posterior a `fecha_creacion` |
 | `detalle_reservado` | El rasgo oculto que solo conoce el dueño | Tabla aparte 1:1 para que ninguna consulta descuidada lo filtre. Un **trigger** impide crearlo en un PERDIDO |
 | `imagen` | Fotos (1 a 5) | `orden` entre 1 y 5, único por publicación. `url` y `url_miniatura` apuntan a SeaweedFS |
 | `historial_estado` | Cada cambio de estado (trazabilidad) | `estado_anterior` NULL solo al crear. `id_usuario` NULL = lo hizo el sistema (cron) |
@@ -108,7 +108,7 @@ npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prism
                                      # debe decir "This is an empty migration"
 npm run db:seed                      # datos iniciales (categorías, sedes, lugares, 3 usuarios)
 ```
-Después de editar una migración a mano, el `migrate diff` **debe salir vacío**. Si no, la siguiente migración intentará "deshacer" lo que se agregó a mano (pasó con el índice GIN; ver §5.5 de `CLAUDE.md`).
+Después de editar una migración a mano, el `migrate diff` **debe salir vacío**. Si no, la siguiente migración intentará "deshacer" lo que se agregó a mano (pasó con el índice GIN).
 
 ## Usuarios de base de datos
 

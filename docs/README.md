@@ -15,4 +15,3 @@
 | [`propuesta/Aplicacion_Web.pdf`](propuesta/Aplicacion_Web.pdf) | — | Propuesta técnica v1.0 (documento fuente) |
 
 Para levantar el proyecto: [`../README.md`](../README.md).
-Contexto completo y decisiones: [`../CLAUDE.md`](../CLAUDE.md).

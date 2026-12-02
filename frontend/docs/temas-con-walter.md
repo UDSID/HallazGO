@@ -3,11 +3,11 @@
 Salieron de integrar el frontend con la API y de probar el flujo completo (registro → activación →
 publicar con foto → coincidencias → reclamar → chat → doble confirmación → ENTREGADA, más perfil,
 reportes, moderación y estadísticas) contra el backend real. Cuando algo se decida, se borra de aquí y se
-refleja en `CLAUDE.md` o en `docs/pendientes.md`.
+refleja en `docs/pendientes.md`.
 
 ## 1. Aprobación y endpoints (resuelto 2026-11-21)
 
-- ✅ **Next.js aprobado** (`CLAUDE.md` §4), con los cambios en archivos de la raíz.
+- ✅ **Next.js aprobado**, con los cambios en archivos de la raíz.
 - ✅ **Endpoints:** `trust proxy` (con `TRUST_PROXY` en el backend y `CONFIAR_PROXY` aquí, para que no se pueda inventar la IP), `GET /usuarios/me/publicaciones`, `/reclamaciones`, `/conversaciones` y `GET /reclamaciones/:id` (el chat ya lo usa). Detalle en [`endpoints-pendientes.md`](endpoints-pendientes.md).
 - Siguen abiertos: `id_publicacion` en los avisos `MENSAJE` y `ESTADO`, y cancelar una reclamación aceptada (`docs/pendientes.md` #3).
 

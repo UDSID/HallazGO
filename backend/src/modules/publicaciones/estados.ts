@@ -1,4 +1,4 @@
-// Máquina de estados de una publicación (CLAUDE.md §6.1), en UN solo lugar.
+// Máquina de estados de una publicación, en UN solo lugar.
 //
 //              reclamación aceptada            doble confirmación
 //   ACTIVA ───────────────────────────► EN_RECLAMACION ───────────────► ENTREGADA (final)

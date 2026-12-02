@@ -30,7 +30,7 @@ services:
       retries: 10
 
   s3:
-    # SeaweedFS: almacenamiento de imágenes compatible con S3 (reemplaza a MinIO, ver CLAUDE.md §4).
+    # SeaweedFS: almacenamiento de imágenes compatible con S3 (reemplaza a MinIO, ver docs/arquitectura.md).
     # El backend le habla con el SDK de S3, así que cambiar de proveedor solo cambia el .env.
     image: chrislusf/seaweedfs:4.50
     restart: unless-stopped

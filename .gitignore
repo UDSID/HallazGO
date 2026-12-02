@@ -36,3 +36,7 @@ test-results/
 
 # Respaldos de la BD: contienen datos personales, nunca al repositorio
 respaldos/
+
+# Contexto local de Claude Code (no se sube)
+CLAUDE.md
+.claude/

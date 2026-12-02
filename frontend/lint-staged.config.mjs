@@ -6,7 +6,9 @@
 import { fileURLToPath } from 'node:url';
 
 const ruta = (archivo) => `"${fileURLToPath(new URL(archivo, import.meta.url))}"`;
-const enFrontend = 'npm --prefix frontend exec --';
+// Ruta absoluta: lint-staged corre los comandos DENTRO de frontend/, y "--prefix frontend"
+// apuntaba a frontend/frontend (el commit fallaba con ENOENT).
+const enFrontend = `npm --prefix ${ruta('.')} exec --`;
 const comillas = (archivos) => archivos.map((a) => `"${a}"`).join(' ');
 const prettier = `${enFrontend} prettier --write --ignore-path ${ruta('./.prettierignore')}`;
 const oxlint = `${enFrontend} oxlint -c ${ruta('./.oxlintrc.json')} --deny-warnings`;

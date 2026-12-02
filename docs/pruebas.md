@@ -39,7 +39,7 @@ npx vitest src/modules/auth                            # modo vigilancia: se rep
 
 **Qué es:** el porcentaje del código que las pruebas **ejecutan** al menos una vez. Una línea que ninguna prueba recorre puede tener un error que nadie va a ver hasta que llegue a producción.
 
-**Qué se mide:** los `*.service.ts` de `src/modules/` (ahí viven las reglas de negocio, sección 6 de `CLAUDE.md`), solo con las pruebas **unitarias**. Está configurado en `vitest.config.ts`:
+**Qué se mide:** los `*.service.ts` de `src/modules/` (ahí viven las reglas de negocio), solo con las pruebas **unitarias**. Está configurado en `vitest.config.ts`:
 
 ```ts
 coverage: {
@@ -150,7 +150,7 @@ Consejos:
 - Usa las ayudas de `test/db/ayudas.ts`: `clienteTest()`, `crearUsuario()`, `crearLugar()`, `crearPublicacion()`, `unico('prefijo')` (nombres que no chocan entre pruebas).
 - Los tokens se firman con el `JwtService` de la app (`app.get(JwtService).signAsync({ sub, rol })`), así no hace falta pasar por el login en cada prueba.
 - Si la prueba toca una ruta nueva, agrégala al flujo de `api.db-spec.ts` para que la **revisión anti-fuga** también la vigile.
-- **Regla de fechas** (`CLAUDE.md`, Fase C): si un `CHECK` compara dos fechas de la misma fila, las dos deben salir del mismo reloj (las dos de Node o las dos de la base).
+- **Regla de fechas** : si un `CHECK` compara dos fechas de la misma fila, las dos deben salir del mismo reloj (las dos de Node o las dos de la base).
 - La concurrencia se prueba lanzando dos peticiones a la vez con `Promise.all` y comprobando que gana una sola.
 
 ## 7. Errores que ya nos pasaron (para no repetirlos)
@@ -158,7 +158,7 @@ Consejos:
 | Qué pasó | Lección |
 |---|---|
 | El reporte de cobertura decía 71 % y lo real era 41,5 % | Sin `coverage.include`, lo que no se prueba ni aparece |
-| `CLAUDE.md` decía que el límite del 60 % estaba configurado y no lo estaba | Una regla que ninguna herramienta hace cumplir es solo una frase |
+| La documentación decía que el límite del 60 % estaba configurado y no lo estaba | Una regla que ninguna herramienta hace cumplir es solo una frase |
 | Una prueba fallaba al cambiar `URL_FRONTEND` en el `.env` | Las pruebas no deben depender de la configuración local |
 | Una prueba de coincidencias buscaba `id` y la API devuelve `id_publicacion` | Antes de suponer que el código falla, revisa la forma real de la respuesta (`docs/api.md`) |
 | Activar `trust proxy` parecía arreglado y se podía falsificar la IP | Prueba el ataque, no solo el caso feliz: 7 logins con IPs inventadas lo demostraron |

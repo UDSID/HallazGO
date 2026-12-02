@@ -117,7 +117,7 @@ async function main() {
   }
 
   // correo no lleva @unique en el schema (su índice único es sobre lower(correo),
-  // ver CLAUDE.md §5.5), así que upsert no sirve: se busca con findFirst.
+  // ver docs/modelo-datos.md), así que upsert no sirve: se busca con findFirst.
   for (const u of soloCatalogos ? [] : usuarios) {
     const existe = await prisma.usuario.findFirst({
       where: { correo: u.correo },

@@ -24,7 +24,7 @@ export class ExpiracionService {
 
   async expirarInactivas(): Promise<ResultadoExpiracion> {
     // now() de la BD, no new Date(): el límite y ultima_actividad salen del mismo
-    // reloj (regla de fechas, CLAUDE.md Fase C). LIMIT: un lote por corrida, para
+    // reloj (regla de fechas, docs/pruebas.md). LIMIT: un lote por corrida, para
     // no tener una transacción gigante si se acumularon miles.
     const vencidas = await this.prisma.$queryRaw<{ id: number }[]>`
       SELECT id FROM publicacion

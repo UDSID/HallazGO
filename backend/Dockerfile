@@ -4,7 +4,7 @@
 #   docker build -t hallazgo-backend .                     → la API
 #   docker build -t hallazgo-migrar --target migrar .      → aplica las migraciones y sale
 #
-# Node 24 LTS (CLAUDE.md §4), "slim" (Debian): sharp trae binarios listos para glibc.
+# Node 24 LTS (docs/arquitectura.md), "slim" (Debian): sharp trae binarios listos para glibc.
 ARG NODE=node:24.22.1-bookworm-slim
 
 # ---- 1) Dependencias completas (con las de desarrollo: Nest CLI, prisma, TypeScript)

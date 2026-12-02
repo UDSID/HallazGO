@@ -1,6 +1,6 @@
 # Pendientes
 
-Lo que falta decidir y lo que falta construir. Cuando algo se resuelva, se borra de aquí y se refleja en `CLAUDE.md` (sección 4 si es una decisión, sección 9 si es trabajo terminado).
+Lo que falta decidir y lo que falta construir. Cuando algo se resuelva, se borra de aquí y se refleja en la documentación de `docs/`.
 
 **Estado (2026-11-21):**
 - **Backend:** todas las funciones de la propuesta están implementadas y probadas (282 pruebas unitarias (87 % de cobertura en los servicios), 26 e2e y 144 contra PostgreSQL).
@@ -13,7 +13,7 @@ Lo de abajo son decisiones de producto, detalles y la puesta en producción.
 
 No queda ninguna abierta.
 
-Resueltas el 2026-11-21: suspensión al instante (el guard revisa la cuenta en cada petición), fotos obligatorias también en PERDIDO (13.6), "¡Lo tengo!" con el asistente prellenado (13.1), cancelar una reclamación aceptada (13.4), reloj del celular con 10 min de margen (13.7), edificio análogo con `lugar.tipo` (13.2), portería con una cuenta normal (13.3), qué ve un visitante (13.5) y el cambio a Next.js. Detalle en `CLAUDE.md` §13.
+Resueltas el 2026-11-21: suspensión al instante (el guard revisa la cuenta en cada petición), fotos obligatorias también en PERDIDO (13.6), "¡Lo tengo!" con el asistente prellenado (13.1), cancelar una reclamación aceptada (13.4), reloj del celular con 10 min de margen (13.7), edificio análogo con `lugar.tipo` (13.2), portería con una cuenta normal (13.3), qué ve un visitante (13.5) y el cambio a Next.js.
 
 ## 2. Aprobaciones (regla 4: dependencias y push)
 

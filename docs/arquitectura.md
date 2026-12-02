@@ -1,6 +1,6 @@
 # Arquitectura
 
-**Monolito modular en capas**, cliente-servidor con API REST (decisión de la sección 4 de `CLAUDE.md`): un solo backend, organizado por módulos, que se podrían separar más adelante si hiciera falta.
+**Monolito modular en capas**, cliente-servidor con API REST: un solo backend, organizado por módulos, que se podrían separar más adelante si hiciera falta.
 
 ## Vista general
 
@@ -40,7 +40,7 @@ Pégalo en [plantuml.com/plantuml](https://www.plantuml.com/plantuml) para verlo
 
 ## Tecnologías
 
-| Pieza | Tecnología | Por qué (resumen; detalle en `CLAUDE.md` §4) |
+| Pieza | Tecnología | Por qué |
 |---|---|---|
 | Backend | NestJS 12 + TypeScript, Node.js 24 LTS | Módulos, inyección de dependencias y capas de fábrica |
 | Validación | Zod (Pipe `ValidacionZod`) | Un esquema por endpoint; mensajes en español |

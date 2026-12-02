@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Requisitos: `docker compose up -d` y `npm run db:seed` en backend/.
 //
 // La contraseña de los usuarios de prueba viene del .env de la raíz (CONTRASENA_SEED),
-// nunca del código (regla 5 de CLAUDE.md).
+// nunca del código.
 try {
   process.loadEnvFile('../.env');
 } catch {

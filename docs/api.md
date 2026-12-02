@@ -477,7 +477,7 @@ Sugerencias para **mi** publicación (RF-23): para un PERDIDO devuelve ENCONTRAD
 ]
 ```
 Para mostrar cada sugerencia, el frontend pide `GET /publicaciones/41`.
-Cómo se calcula el puntaje: ver la sección 7 de `CLAUDE.md`.
+Cómo se calcula el puntaje: se suman categoría (35), sede (20), cercanía en días (25) y palabras en común (20); se muestran las de más de 50 puntos.
 Errores: `403 PROHIBIDO` (si no es el autor o no existe), `401`.
 
 ---

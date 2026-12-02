@@ -1,4 +1,4 @@
-// Motor de coincidencias (CLAUDE.md §7): puntaje de 0 a 100 entre una publicación
+// Motor de coincidencias: puntaje de 0 a 100 entre una publicación
 // de referencia y un candidato del tipo opuesto.
 //
 // Es una función PURA: no lee la BD ni la hora actual; con los mismos datos

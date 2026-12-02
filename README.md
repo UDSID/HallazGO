@@ -4,11 +4,10 @@
 
 Plataforma web de objetos perdidos y encontrados para la Universidad Distrital Francisco José de Caldas. Quien encuentra un objeto lo publica con un **detalle reservado**; quien lo perdió lo reclama describiendo ese detalle, conversa por un chat interno (sin exponer correo ni teléfono) y la entrega se cierra con **doble confirmación**.
 
-- Alcance, reglas de negocio y decisiones técnicas: [`CLAUDE.md`](CLAUDE.md)
 - Propuesta técnica original: [`docs/propuesta/Aplicacion_Web.pdf`](docs/propuesta/Aplicacion_Web.pdf)
 - **Documentación técnica:** [`docs/`](docs/README.md): API para el frontend, arquitectura, modelo de datos y pendientes
 
-> **Estado:** el **backend está completo y probado** (todas las funciones de la propuesta). El **frontend** (carpeta [`frontend/`](frontend/README.md)) tiene las pantallas conectadas a la API y ya se probó el recorrido completo (publicar → reclamar → chatear → entregar). Un visitante sin sesión puede ver el catálogo, buscar y abrir cada objeto; para publicar o reclamar debe ingresar. Quedan algunas decisiones de producto y el despliegue: ver [`docs/pendientes.md`](docs/pendientes.md) y la sección 9 de `CLAUDE.md`.
+> **Estado:** el **backend está completo y probado** (todas las funciones de la propuesta). El **frontend** (carpeta [`frontend/`](frontend/README.md)) tiene las pantallas conectadas a la API y ya se probó el recorrido completo (publicar → reclamar → chatear → entregar). Un visitante sin sesión puede ver el catálogo, buscar y abrir cada objeto; para publicar o reclamar debe ingresar. Quedan algunas decisiones de producto y el despliegue: ver [`docs/pendientes.md`](docs/pendientes.md).
 
 ## Estructura del repositorio
 
@@ -18,8 +17,7 @@ Plataforma web de objetos perdidos y encontrados para la Universidad Distrital F
 ├── docs/                ← API, arquitectura, modelo de datos, pendientes, propuesta y SQL de práctica
 ├── infra/               ← scripts de base de datos (roles, respaldos)
 ├── docker-compose.yml   ← servicios de apoyo: db (PostgreSQL), s3 (SeaweedFS) y mailpit
-├── .env.example         ← plantilla de variables (el .env real NUNCA se sube)
-└── CLAUDE.md            ← contexto completo del proyecto (requerimientos, reglas, plan)
+└── .env.example         ← plantilla de variables (el .env real NUNCA se sube)
 ```
 
 ## Tecnologías

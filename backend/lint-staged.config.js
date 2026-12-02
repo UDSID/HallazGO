@@ -6,7 +6,8 @@
 // Se usa una función porque así recibimos la lista de archivos y armamos el comando nosotros.
 import { fileURLToPath } from 'node:url';
 
-const enBackend = 'npm --prefix backend exec --';
+// Ruta absoluta por la misma razón: "--prefix backend" dentro de backend/ no es confiable.
+const enBackend = `npm --prefix "${fileURLToPath(new URL('.', import.meta.url))}" exec --`;
 const comillas = (archivos) => archivos.map((a) => `"${a}"`).join(' ');
 const configOxlint = fileURLToPath(new URL('./.oxlintrc.json', import.meta.url));
 

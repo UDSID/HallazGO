@@ -1,5 +1,5 @@
 // =====================================================================
-// HallazGO UD · modelo de datos (CLAUDE.md §5.3)
+// HallazGO UD · modelo de datos (docs/modelo-datos.md)
 // Nombres iguales a la base de datos: modelos y campos en español, snake_case.
 // Lo que Prisma no sabe expresar (CHECK, tsvector generado, índices sobre
 // expresiones, triggers) va a mano en el SQL de la migración: ver §5.5.
