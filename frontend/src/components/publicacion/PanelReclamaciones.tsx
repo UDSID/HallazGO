@@ -73,18 +73,31 @@ export function PanelReclamaciones({
             <p>
               <strong>Respuesta:</strong> {r.respuesta_detalle}
             </p>
-            {r.evidencia_url && (
-              <p className="small">
-                <strong>Evidencia:</strong>{' '}
-                <a
-                  href={r.evidencia_url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="link"
-                >
-                  abrir enlace
-                </a>
-              </p>
+            {r.evidencia_url?.startsWith('/api/') ? (
+              <a href={r.evidencia_url} target="_blank" rel="noopener" className="small link">
+                {/* eslint-disable-next-line @next/next/no-img-element -- imagen privada vía el proxy */}
+                <img
+                  src={r.evidencia_url}
+                  alt={`Foto de evidencia de ${r.reclamante.nombre}`}
+                  loading="lazy"
+                  style={{ maxWidth: '100%', maxHeight: 240, borderRadius: 8, display: 'block' }}
+                />
+              </a>
+            ) : (
+              // Reclamaciones antiguas: la evidencia era un enlace externo.
+              r.evidencia_url && (
+                <p className="small">
+                  <strong>Evidencia:</strong>{' '}
+                  <a
+                    href={r.evidencia_url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="link"
+                  >
+                    abrir enlace externo
+                  </a>
+                </p>
+              )
             )}
             {r.estado === 'PENDIENTE' && (
               <div className="row">

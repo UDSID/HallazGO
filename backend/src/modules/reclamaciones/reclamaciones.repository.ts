@@ -58,6 +58,17 @@ export class ReclamacionesRepository {
     });
   }
 
+  // Quiénes pueden ver una foto de evidencia: el reclamante y la autora del hallazgo.
+  async partesDeEvidencia(
+    evidencia_url: string,
+  ): Promise<{ id_autor: number; id_reclamante: number } | null> {
+    const r = await this.prisma.reclamacion.findFirst({
+      where: { evidencia_url },
+      select: { id_reclamante: true, publicacion: { select: { id_usuario: true } } },
+    });
+    return r ? { id_autor: r.publicacion.id_usuario, id_reclamante: r.id_reclamante } : null;
+  }
+
   // Para que el autor decida (RF-19): la respuesta de cada reclamante junto al
   // detalle reservado. Es el ÚNICO lugar donde se lee detalle_reservado (§6.3).
   async paraElAutor(id_publicacion: number) {

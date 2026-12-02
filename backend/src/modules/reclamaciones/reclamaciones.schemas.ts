@@ -8,7 +8,8 @@ export const esquemaReclamar = z.object({
     .trim()
     .min(3, { error: 'Describe el detalle que solo el dueño conoce' })
     .max(1000, { error: 'La respuesta es demasiado larga' }),
-  evidencia_url: z.url({ error: 'La evidencia debe ser un enlace válido' }).optional(),
+  // La evidencia ya no es un enlace escrito por el usuario (podía llevar a cualquier
+  // página): ahora es una foto subida en el campo multipart "foto".
 });
 export type DatosReclamar = z.output<typeof esquemaReclamar>;
 
