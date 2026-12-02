@@ -204,7 +204,9 @@ Convenciones: nombres en español, en `snake_case` y en singular. `id` es la lla
 - `token_usuario` (id, id_usuario, tipo {VERIFICACION, RECUPERACION}, **token_hash**, expira_en, usado_en). Se guarda el *hash* del token, nunca el token en claro.
 
 **Publicaciones**
-- `publicacion` (id, id_usuario, id_categoria, id_lugar, tipo {PERDIDO, ENCONTRADO}, titulo, descripcion, fecha_suceso, estado, **oculta** bool (moderación), fecha_creacion, **ultima_actividad**, **busqueda** tsvector generado).
+- `publicacion` (id, id_usuario, id_categoria, id_lugar, tipo {PERDIDO, ENCONTRADO}, titulo, descripcion, **ubicacion** varchar(200) opcional, **pista** varchar(150) opcional, fecha_suceso, estado, **oculta** bool (moderación), fecha_creacion, **ultima_actividad**, **busqueda** tsvector generado).
+  - **Lugar = sede + texto libre (PR #16, 2026-11-24):** el formulario manda `id_sede` + `ubicacion` ("cuarto piso, junto a una mesa") y la publicación queda en el lugar **"General"** de esa sede (se crea solo la primera vez, `GestionRepository.lugarGeneral`). La API sigue aceptando `id_lugar` (no los dos a la vez). Las publicaciones anteriores tienen `ubicacion = NULL`. Ojo: "General" no tiene `tipo`, así que nunca suma los 10 puntos de edificio análogo (§7).
+  - **Pista (PR #16):** texto **público** y opcional que orienta a quien reclama ("¿Qué tiene pegado en la base?"). Solo en ENCONTRADO (CHECK `chk_publicacion_pista`) y Zod rechaza una pista que contenga el detalle reservado. **Pendiente:** al editar solo la pista (o solo el detalle) no se compara con el otro ya guardado.
 - `detalle_reservado` (id_publicacion PK y FK → publicacion, texto). Solo existe para las publicaciones ENCONTRADO.
 - `imagen` (id, id_publicacion, url, url_miniatura, orden 1–5; UNIQUE(id_publicacion, orden)).
 - `historial_estado` (id, id_publicacion, estado_anterior, estado_nuevo, id_usuario, motivo, fecha).
