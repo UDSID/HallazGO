@@ -224,6 +224,36 @@ describe('pista pública del detalle reservado (2026-11-24)', () => {
     expect(r.body.error.detalles[0].campo).toBe('pista');
   });
 
+  it('al editar por separado, la pista tampoco puede revelar el detalle ya guardado', async () => {
+    const ana = await persona();
+    const { body } = await crearComo(ana, encontrado({ pista: '¿Qué tiene pegado?' }));
+    const editar = (datos: object) =>
+      http.put(`/api/publicaciones/${body.id}`).set('Authorization', ana.auth).send(datos);
+
+    // Solo la pista, con el detalle guardado dentro (sin importar mayúsculas) → 400.
+    const r1 = await editar({ pista: 'Tiene un STICKER DE GATO EN EL ESTUCHE' });
+    expect(r1.status).toBe(400);
+    expect(r1.body.error.detalles[0].campo).toBe('pista');
+
+    // Solo el detalle, igual a un pedazo de la pista guardada → 400.
+    const r2 = await editar({ detalle_reservado: 'tiene pegado' });
+    expect(r2.status).toBe(400);
+    expect(r2.body.error.detalles[0].campo).toBe('detalle_reservado');
+
+    // Nada cambió en la BD.
+    const fila = await prisma.publicacion.findUnique({
+      where: { id: body.id },
+      select: { pista: true, detalle_reservado: { select: { texto: true } } },
+    });
+    expect(fila).toEqual({
+      pista: '¿Qué tiene pegado?',
+      detalle_reservado: { texto: 'Sticker de gato en el estuche' },
+    });
+
+    // Control: una pista que no revela nada sí se acepta.
+    expect((await editar({ pista: '¿De qué animal es?' })).status).toBe(200);
+  });
+
   it('la BD rechaza una pista en un PERDIDO aunque se salte la API (CHECK)', async () => {
     const perdido = await crearComo(
       await persona(),

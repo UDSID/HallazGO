@@ -138,6 +138,21 @@ export class GestionService {
           );
         }
       }
+      // La pista no puede revelar el detalle reservado. El esquema Zod solo lo revisa si
+      // los dos llegan juntos; aquí se compara lo que cambia con lo que ya está guardado.
+      if (cambios.pista || detalle_reservado !== undefined) {
+        const guardado = await this.repo.pistaYDetalle(tx, id);
+        const pista = cambios.pista !== undefined ? cambios.pista : guardado.pista;
+        const detalle = detalle_reservado ?? guardado.detalle;
+        if (pista && detalle && pista.toLowerCase().includes(detalle.toLowerCase())) {
+          throw campoInvalido(
+            cambios.pista ? 'pista' : 'detalle_reservado',
+            cambios.pista
+              ? 'La pista no puede incluir el detalle reservado'
+              : 'El detalle reservado no puede estar escrito en la pista',
+          );
+        }
+      }
       // CHECK de la BD: fecha_suceso <= fecha_creacion (la de la publicación, no "ahora").
       if (
         cambios.fecha_suceso &&

@@ -42,6 +42,7 @@ function armar(
     guardarDetalle: async (_tx: unknown, _id: number, texto: string) => {
       llamadas.push(`detalle:${texto}`);
     },
+    pistaYDetalle: async () => ({ pista: null, detalle: 'Sticker de gato' }),
     paraEditar: async () =>
       o.actual === null
         ? null

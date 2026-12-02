@@ -92,6 +92,19 @@ export class GestionRepository {
     return { ...fila, reclamaciones };
   }
 
+  // Pista y detalle guardados, SOLO para compararlos al editar (regla 6.3): el texto
+  // del detalle no sale de gestion.service.ts ni va en ninguna respuesta.
+  async pistaYDetalle(
+    tx: Tx,
+    id: number,
+  ): Promise<{ pista: string | null; detalle: string | null }> {
+    const p = await tx.publicacion.findUnique({
+      where: { id },
+      select: { pista: true, detalle_reservado: { select: { texto: true } } },
+    });
+    return { pista: p?.pista ?? null, detalle: p?.detalle_reservado?.texto ?? null };
+  }
+
   async autorDe(id: number): Promise<number | null> {
     const p = await this.prisma.publicacion.findUnique({
       where: { id },
