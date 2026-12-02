@@ -78,7 +78,13 @@ export function Chat({
           cuerpo: { contenido: texto },
         },
       );
-      setMensajes((m) => [...m, { ...nuevo, leido: false, emisor: { id: miId, nombre: 'Tú' } }]);
+      // La consulta periódica pudo traer este mensaje antes que la respuesta del POST:
+      // solo se agrega si todavía no está (si no, React ve dos burbujas con el mismo key).
+      setMensajes((m) =>
+        m.some((x) => x.id === nuevo.id)
+          ? m
+          : [...m, { ...nuevo, leido: false, emisor: { id: miId, nombre: 'Tú' } }],
+      );
       setTexto('');
     } catch (err) {
       if (err instanceof ErrorApi && err.codigo === 'CHAT_CERRADO') setEntrega('entregada');
