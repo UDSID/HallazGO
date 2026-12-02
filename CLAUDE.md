@@ -20,6 +20,7 @@ Reglas para Claude Code:
 5. **Nunca** pongas contraseñas, tokens o llaves en el código ni en el repositorio. Todo va en `.env` (que está en `.gitignore`) y se documenta en `.env.example`.
 6. Si una tarea es grande, primero muéstrame el plan en una lista corta y luego ejecútalo.
 7. Al terminar cada fase, marca las casillas del **Plan de trabajo (sección 9)**.
+8. **Los commits y los PR van solo a nombre de quien los hace:** sin la línea `Co-Authored-By: Claude` ni el pie "Generated with Claude Code". En la configuración de Claude Code de cada integrante: `"includeCoAuthoredBy": false`.
 
 ---
 
