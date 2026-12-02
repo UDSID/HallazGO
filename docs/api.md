@@ -488,11 +488,12 @@ Flujo (§6.2 a §6.5): **reclamar** → el autor **acepta o rechaza** → si ace
 
 ### `POST /publicaciones/:id/reclamaciones` · sesión
 Reclamar un ENCONTRADO describiendo el detalle reservado (RF-18).
-```json
-{ "respuesta_detalle": "Tiene un sticker de gato en la tapa", "evidencia_url": "https://…" }
-```
-`respuesta_detalle`: 3 a 1000 caracteres. `evidencia_url`: opcional, un enlace válido.
-Respuesta `201`: `{ "id": 7 }`. Al autor le llega un aviso.
+JSON (`{ "respuesta_detalle": "Tiene un sticker de gato en la tapa" }`) o `multipart/form-data` con `respuesta_detalle` y una **foto de evidencia** opcional en el campo `foto` (JPG/PNG/WEBP, máx. 5 MB).
+`respuesta_detalle`: 3 a 1000 caracteres. La foto se guarda como WEBP sin EXIF ni GPS y `evidencia_url` queda como `/api/reclamaciones/evidencias/<uuid>.webp`. Ya no se aceptan enlaces externos (se ignoran).
+Respuesta `201`: `{ "id": 7 }`. Al autor le llega un aviso. Foto inválida → 400 `IMAGEN_INVALIDA`; más de 5 MB → 413.
+
+### `GET /reclamaciones/evidencias/:archivo` · partes
+Sirve la foto de evidencia **solo** a la autora de la publicación y al reclamante (`Cache-Control: private`). Cualquier otro usuario recibe 404 (no se revela que existe); sin sesión, 401.
 Errores:
 | Código | Estado | Cuándo |
 |---|---|---|

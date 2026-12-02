@@ -23,16 +23,15 @@ export function FormReclamar({
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const evidencia = String(f.get('evidencia_url') ?? '').trim();
+    // Si no eligieron foto, el navegador igual manda un archivo vacío: se quita.
+    const foto = f.get('foto');
+    if (!(foto instanceof File) || foto.size === 0) f.delete('foto');
     setEnviando(true);
     setError(null);
     try {
       await llamarApi(`/api/publicaciones/${publicacionId}/reclamaciones`, {
         metodo: 'POST',
-        cuerpo: {
-          respuesta_detalle: f.get('respuesta_detalle'),
-          ...(evidencia && { evidencia_url: evidencia }),
-        },
+        formData: f,
       });
       setListo(true);
       router.refresh();
@@ -90,28 +89,27 @@ export function FormReclamar({
         )}
       </div>
       <div>
-        <label className="label" htmlFor="evidencia_url">
-          Enlace a una evidencia (opcional)
+        <label className="label" htmlFor="foto">
+          Foto de evidencia (opcional)
         </label>
         <input
-          id="evidencia_url"
-          name="evidencia_url"
-          type="url"
+          id="foto"
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
           className="field"
-          placeholder="https://… (foto tuya con el objeto, factura…)"
-          aria-invalid={!!errorDeCampo(error, 'evidencia_url')}
+          aria-describedby="foto-ayuda"
         />
-        {errorDeCampo(error, 'evidencia_url') && (
-          <p className="err">{errorDeCampo(error, 'evidencia_url')}</p>
-        )}
+        <p id="foto-ayuda" className="muted small">
+          Una foto tuya con el objeto, la factura o la caja. JPG, PNG o WEBP de hasta 5 MB. Solo la
+          verá {autor}.
+        </p>
       </div>
-      {error instanceof Error &&
-        !errorDeCampo(error, 'respuesta_detalle') &&
-        !errorDeCampo(error, 'evidencia_url') && (
-          <p className="note note-err" role="alert">
-            {error.message}
-          </p>
-        )}
+      {error instanceof Error && !errorDeCampo(error, 'respuesta_detalle') && (
+        <p className="note note-err" role="alert">
+          {error.message}
+        </p>
+      )}
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={enviando}>
           {enviando ? 'Enviando…' : 'Enviar reclamación'}
