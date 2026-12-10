@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { llamarApi } from '@/lib/api/cliente';
 
-// RF-27: ocultar (con motivo para el autor) o descartar el reporte.
-export function AccionesModeracion({ reporteId }: { reporteId: number }) {
+// RF-27: ocultar (con motivo para el autor) o descartar el reporte. Si ya estaba oculta por
+// reportes, las mismas decisiones significan dejarla oculta o volver a mostrarla.
+export function AccionesModeracion({ reporteId, oculta }: { reporteId: number; oculta: boolean }) {
   const router = useRouter();
   const [ocultando, setOcultando] = useState(false);
   const [motivo, setMotivo] = useState('');
@@ -50,7 +51,7 @@ export function AccionesModeracion({ reporteId }: { reporteId: number }) {
               disabled={ocupado}
               onClick={() => resolver('OCULTAR')}
             >
-              Confirmar y ocultar
+              {oculta ? 'Confirmar y dejar oculta' : 'Confirmar y ocultar'}
             </button>
             <button type="button" className="btn" onClick={() => setOcultando(false)}>
               Cancelar
@@ -60,7 +61,7 @@ export function AccionesModeracion({ reporteId }: { reporteId: number }) {
       ) : (
         <div className="row">
           <button type="button" className="btn btn-danger" onClick={() => setOcultando(true)}>
-            Ocultar publicación
+            {oculta ? 'Dejar oculta' : 'Ocultar publicación'}
           </button>
           <button
             type="button"
@@ -68,7 +69,7 @@ export function AccionesModeracion({ reporteId }: { reporteId: number }) {
             disabled={ocupado}
             onClick={() => resolver('DESCARTAR')}
           >
-            Descartar reporte
+            {oculta ? 'No incumple: volver a mostrar' : 'Descartar reporte'}
           </button>
         </div>
       )}

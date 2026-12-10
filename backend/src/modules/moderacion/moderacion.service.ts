@@ -6,6 +6,7 @@ import { NotificacionesService } from '../notificaciones/notificaciones.service.
 import { type EstadoReporte, ModeracionRepository } from './moderacion.repository.js';
 
 export const PLAZO_HORAS = 48; // §2: el moderador tiene 48 h
+export const REPORTES_PARA_OCULTAR = 5; // personas distintas (reunión del 2026-12-10)
 export type DecisionModeracion = 'OCULTAR' | 'DESCARTAR';
 
 const conflicto = (codigo: string, mensaje: string) =>
@@ -19,25 +20,44 @@ export class ModeracionService {
     private readonly notificaciones: NotificacionesService,
   ) {}
 
-  // RF-26: cualquier usuario reporta una publicación.
+  // RF-26: cualquier usuario reporta una publicación. Al juntar 5 personas se oculta sola
+  // hasta que un moderador decida. Es silencioso: al autor NO se le avisa.
   async reportar(datos: {
     id_publicacion: number;
     id_reportante: number;
     motivo: string;
   }): Promise<{ id: number }> {
-    const pub = await this.repo.publicacion(datos.id_publicacion);
-    if (!pub || pub.oculta) {
-      throw new ErrorApp(
-        HttpStatus.NOT_FOUND,
-        'PUBLICACION_NO_ENCONTRADA',
-        'La publicación no existe.',
-      );
-    }
-    if (pub.id_usuario === datos.id_reportante) {
-      throw conflicto('REPORTE_PROPIO', 'No puedes reportar tu propia publicación.');
-    }
     try {
-      return await this.repo.crearReporte(datos);
+      return await this.repo.enTransaccion(async (tx) => {
+        const pub = await this.repo.bloquearPublicacion(tx, datos.id_publicacion);
+        // El autor primero: si la suya está oculta en revisión, la respuesta no lo delata.
+        if (pub?.id_usuario === datos.id_reportante) {
+          throw conflicto('REPORTE_PROPIO', 'No puedes reportar tu propia publicación.');
+        }
+        if (!pub || pub.oculta) {
+          throw new ErrorApp(
+            HttpStatus.NOT_FOUND,
+            'PUBLICACION_NO_ENCONTRADA',
+            'La publicación no existe.',
+          );
+        }
+        const reporte = await this.repo.crearReporte(tx, datos);
+        const personas = await this.repo.contarReportantes(tx, datos.id_publicacion);
+        if (personas >= REPORTES_PARA_OCULTAR) {
+          await this.repo.ocultar(tx, datos.id_publicacion);
+          await this.auditoria.registrar(
+            {
+              accion: 'MODERACION_OCULTAR_AUTO',
+              entidad: 'publicacion',
+              id_entidad: datos.id_publicacion,
+              id_usuario: null, // lo hizo el sistema
+              detalle: { personas },
+            },
+            tx,
+          );
+        }
+        return reporte;
+      });
     } catch (error) {
       // uq_reporte_pendiente_por_usuario (índice único parcial, Fase A).
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -64,6 +84,7 @@ export class ModeracionService {
   }
 
   // RF-27: ocultar la publicación o descartar el reporte, en UNA transacción.
+  // Si ya estaba oculta por reportes: OCULTAR la deja así; DESCARTAR la vuelve a mostrar.
   async resolver(
     id_reporte: number,
     id_moderador: number,
@@ -82,7 +103,10 @@ export class ModeracionService {
       if (decision === 'OCULTAR') {
         await this.repo.ocultar(tx, r.id_publicacion);
         // Este y los demás pendientes de la misma publicación quedan RESUELTOS.
-        await this.repo.resolverPendientesDe(tx, r.id_publicacion, id_moderador);
+        await this.repo.resolverPendientesDe(tx, r.id_publicacion, id_moderador, 'RESUELTO');
+      } else if (r.oculta) {
+        await this.repo.mostrar(tx, r.id_publicacion);
+        await this.repo.resolverPendientesDe(tx, r.id_publicacion, id_moderador, 'DESCARTADO');
       } else {
         await this.repo.resolver(tx, r.id, 'DESCARTADO', id_moderador);
       }

@@ -95,7 +95,7 @@ export class ReclamacionesService {
   }
 
   async paraElAutor(id_publicacion: number, id_solicitante: number) {
-    const pub = await this.repo.publicacion(id_publicacion);
+    const pub = await this.repo.publicacion(id_publicacion, id_solicitante);
     if (!pub || pub.id_usuario !== id_solicitante) {
       // Mismo error si no existe o si no es el autor: no se revela qué publicaciones existen.
       throw prohibido('Solo el autor puede ver las reclamaciones de su publicación.');

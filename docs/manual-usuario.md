@@ -88,7 +88,7 @@ Una publicación **entregada**, **expirada** o **retirada** ya no se edita. Si u
 
 ## 10. Reportar algo indebido
 
-Si una publicación tiene datos personales a la vista, es falsa u ofensiva, abre la ficha y pulsa **Reportar publicación**, escribe el motivo y pulsa **Enviar reporte**. Un moderador lo revisa en menos de 48 horas.
+Si una publicación tiene datos personales a la vista, es falsa u ofensiva, abre la ficha y pulsa **Reportar publicación**, escribe el motivo y pulsa **Enviar reporte**. Un moderador lo revisa en menos de 48 horas. Si la reportan 5 personas, deja de verse mientras tanto.
 
 ## 11. Preguntas frecuentes
 

@@ -20,6 +20,8 @@ Para cada reporte:
 - **Ocultar publicación**: la quita del catálogo (deja de verse y sus fotos tampoco se sirven). Puedes escribir un **motivo**, que le llega al autor en un aviso. Ocultar resuelve **todos** los reportes pendientes de esa publicación.
 - **Descartar reporte**: si la publicación está bien, el reporte se cierra y la publicación sigue visible.
 
+**Ocultas por reportes:** cuando **5 personas distintas** reportan una publicación, se oculta sola y aparece aquí marcada como *en revisión*. El autor no recibe ningún aviso. Con **Dejar oculta** se confirma (y ahí sí le llega el aviso); con **No incumple: volver a mostrar** reaparece, y para ocultarla otra vez harían falta 5 personas nuevas.
+
 Abre la publicación (el título es un enlace) antes de decidir. Revisa sobre todo las fotos: documentos, tarjetas o llaves con datos personales a la vista deben ocultarse.
 
 ## 2. Estadísticas (administrador)

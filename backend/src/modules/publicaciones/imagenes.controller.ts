@@ -69,13 +69,15 @@ export class ImagenesPublicasController {
   async ver(
     @Param('id') id: string,
     @Param('archivo') archivo: string,
+    @UsuarioActual() usuario: UsuarioSesion | undefined,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const imagen = await this.imagenes.leer(`publicaciones/${id}/${archivo}`);
+    const imagen = await this.imagenes.leer(`publicaciones/${id}/${archivo}`, usuario);
     res.set({
       'Content-Type': imagen.tipo,
       // El nombre es un UUID que nunca se reutiliza: el navegador puede guardarla un año.
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      // La de una publicación oculta no se guarda en ninguna caché.
+      'Cache-Control': imagen.publica ? 'public, max-age=31536000, immutable' : 'private, no-store',
       // Que el navegador no "adivine" otro tipo distinto al que decimos.
       'X-Content-Type-Options': 'nosniff',
     });

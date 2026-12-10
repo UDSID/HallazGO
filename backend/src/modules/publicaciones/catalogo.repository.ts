@@ -1,3 +1,5 @@
+import type { UsuarioSesion } from '../../comun/autorizacion/roles.js';
+import { visiblePara } from './visibilidad.js';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../lib/prisma/prisma.service.js';
@@ -62,11 +64,15 @@ export type DetallePublicacion = Prisma.publicacionGetPayload<{ select: typeof S
 export class CatalogoRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Las ocultas por moderación responden igual que si no existieran.
-  detalle(id: number): Promise<DetallePublicacion | null> {
+  // Las ocultas responden igual que si no existieran, salvo a moderación y a su autor
+  // (visibilidad.ts). `oculta` es para el servicio, que solo se la muestra a moderación.
+  detalle(
+    id: number,
+    usuario?: UsuarioSesion,
+  ): Promise<(DetallePublicacion & { oculta: boolean }) | null> {
     return this.prisma.publicacion.findFirst({
-      where: { id, oculta: false },
-      select: SELECT_DETALLE,
+      where: { id, ...visiblePara(usuario) },
+      select: { ...SELECT_DETALLE, oculta: true },
     });
   }
 

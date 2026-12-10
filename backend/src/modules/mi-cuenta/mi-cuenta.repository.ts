@@ -55,6 +55,8 @@ export class MiCuentaRepository {
 
   // TODAS las del autor, en cualquier estado y aunque estén ocultas: son suyas.
   // Misma forma que una fila del catálogo + reclamaciones por revisar.
+  // `oculta` solo si la ocultó un moderador: la que está en revisión por reportes (con
+  // reportes pendientes) no se le revela al autor (ver publicaciones/visibilidad.ts).
   publicaciones(idUsuario: number): Promise<MiPublicacionFila[]> {
     return this.prisma.$queryRaw<MiPublicacionFila[]>`
       SELECT p.id, p.tipo::text AS tipo, p.estado::text AS estado, p.titulo,
@@ -62,7 +64,9 @@ export class MiCuentaRepository {
              c.nombre AS categoria, s.nombre AS sede, l.edificio, p.ubicacion,
              (SELECT i.url_miniatura FROM imagen i
               WHERE i.id_publicacion = p.id ORDER BY i.orden LIMIT 1) AS miniatura,
-             p.oculta,
+             (p.oculta AND NOT EXISTS (
+               SELECT 1 FROM reporte rep
+               WHERE rep.id_publicacion = p.id AND rep.estado = 'PENDIENTE')) AS oculta,
              (SELECT count(*)::int FROM reclamacion r
               WHERE r.id_publicacion = p.id AND r.estado = 'PENDIENTE') AS reclamaciones_pendientes
       FROM publicacion p

@@ -97,6 +97,8 @@ export type Publicacion = {
   lugar: { edificio: string; referencia: string | null; sede: { id: number; nombre: string } };
   imagenes: Imagen[];
   usuario: Persona;
+  /** Solo le llega a moderación, cuando la publicación está oculta. */
+  oculta?: true;
 };
 
 // §9 Coincidencias

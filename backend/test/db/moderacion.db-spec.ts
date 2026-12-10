@@ -146,7 +146,99 @@ describe('resolver (RF-27)', () => {
       .post('/api/reportes', { id_publicacion: ids.pub, motivo: 'sigue ahí' })
       .expect(404);
   });
+});
 
+describe('ocultar sola con 5 reportes (2026-12-10)', () => {
+  const grupo = (n: number) => [1, 2, 3, 4, 5].map((i) => `g${n}p${i}`);
+  const reportar = (quien: string) =>
+    como(quien).post('/api/reportes', { id_publicacion: ids.sombra, motivo: 'contenido indebido' });
+  const ver = async (quien: string | null) =>
+    (await como(quien).get(`/api/publicaciones/${ids.sombra}`)).status;
+  const ultimoReporte = async () =>
+    (
+      await prisma.reporte.findFirstOrThrow({
+        where: { id_publicacion: ids.sombra, estado: 'PENDIENTE' },
+      })
+    ).id;
+
+  beforeAll(async () => {
+    const jwt = app.get(JwtService);
+    for (const nombre of [...grupo(1), ...grupo(2)]) {
+      const u = await crearUsuario(prisma);
+      ids[nombre] = u.id;
+      tokens[nombre] = await jwt.signAsync({ sub: u.id, rol: 'USUARIO' });
+    }
+    ids.sombra = (
+      await crearPublicacion(prisma, { tipo: 'ENCONTRADO', id_usuario: ids.autora })
+    ).id;
+  });
+
+  it('con 4 se ve; con la 5.ª desaparece, también si llegan a la vez', async () => {
+    const g = grupo(1);
+    for (const quien of g.slice(0, 3)) await reportar(quien).expect(201);
+    expect(await ver(null)).toBe(200);
+    // La 4.ª y la 5.ª al mismo tiempo: sin el bloqueo, ninguna contaría 5.
+    const [a, b] = await Promise.all([reportar(g[3]), reportar(g[4])]);
+    expect([a.status, b.status]).toEqual([201, 201]);
+    expect(await ver(null)).toBe(404);
+    expect(await ver('ana')).toBe(404);
+    const lista = await como(null).get('/api/publicaciones?limite=50').expect(200);
+    expect(lista.body.datos.map((x: { id: number }) => x.id)).not.toContain(ids.sombra);
+  });
+
+  it('el autor no se entera: la ve igual, sin aviso y sin ninguna marca', async () => {
+    const ficha = await como('autora').get(`/api/publicaciones/${ids.sombra}`).expect(200);
+    expect(ficha.body).not.toHaveProperty('oculta');
+    // Lo demás que pide su ficha también responde: un error aquí la delataría.
+    await como('autora').get(`/api/publicaciones/${ids.sombra}/reclamaciones`).expect(200);
+    await como('autora').get(`/api/publicaciones/${ids.sombra}/coincidencias`).expect(200);
+    const mias = await como('autora').get('/api/usuarios/me/publicaciones').expect(200);
+    expect(mias.body.find((x: { id: number }) => x.id === ids.sombra).oculta).toBe(false);
+    expect((await reportar('autora').expect(409)).body.error.codigo).toBe('REPORTE_PROPIO');
+    expect(
+      await prisma.notificacion.count({
+        where: { id_usuario: ids.autora, tipo: 'MODERACION', id_referencia: ids.sombra },
+      }),
+    ).toBe(0);
+  });
+
+  it('la moderadora sí la abre; al descartar vuelve a verse y se cierran los 5', async () => {
+    const ficha = await como('moderadora').get(`/api/publicaciones/${ids.sombra}`).expect(200);
+    expect(ficha.body.oculta).toBe(true);
+    await como('moderadora')
+      .patch(`/api/admin/reportes/${await ultimoReporte()}`, { decision: 'DESCARTAR' })
+      .expect(204);
+    expect(await ver(null)).toBe(200);
+    expect(
+      await prisma.reporte.count({ where: { id_publicacion: ids.sombra, estado: 'DESCARTADO' } }),
+    ).toBe(5);
+  });
+
+  it('las mismas 5 no la vuelven a ocultar; hacen falta 5 nuevas', async () => {
+    for (const quien of grupo(1)) await reportar(quien).expect(201);
+    expect(await ver(null)).toBe(200);
+    const g = grupo(2);
+    for (const quien of g.slice(0, 4)) await reportar(quien).expect(201);
+    expect(await ver(null)).toBe(200);
+    await reportar(g[4]).expect(201);
+    expect(await ver(null)).toBe(404);
+  });
+
+  it('si el moderador confirma, el autor deja de verla y recibe el aviso', async () => {
+    await como('moderadora')
+      .patch(`/api/admin/reportes/${await ultimoReporte()}`, { decision: 'OCULTAR' })
+      .expect(204);
+    expect(await ver('autora')).toBe(404);
+    expect(await ver('moderadora')).toBe(200);
+    expect(
+      await prisma.notificacion.count({
+        where: { id_usuario: ids.autora, tipo: 'MODERACION', id_referencia: ids.sombra },
+      }),
+    ).toBe(1);
+  });
+});
+
+describe('seguridad', () => {
   it('ANTI-FUGA: ninguna respuesta trae correos ni hashes', () => {
     for (const t of textos) {
       expect(t).not.toContain('@udistrital.edu.co');

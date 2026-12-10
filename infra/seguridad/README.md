@@ -66,12 +66,12 @@ Para cada ruta: quién **debe** poder usarla y qué prueba demuestra que **quien
 | `POST /auth/*` | Cualquiera (5 por minuto por IP) | Límite estricto; IP inventada no lo salta; mismo mensaje si el correo no existe | `limites.e2e-spec`, `auth.db-spec`, `auth.service.spec` |
 | `GET /usuarios/me` y `PUT /usuarios/me` | Sesión | Sin sesión 401; token alterado 401; suspendida 401 | `auth.db-spec`, `perfil.db-spec`, `admin.db-spec` |
 | `GET /usuarios/me/publicaciones`, `/reclamaciones`, `/conversaciones` | Sesión, solo lo propio (el id sale del token) | Sin sesión 401; cada persona ve solo lo suyo; tercero ve `[]` | `api.db-spec` |
-| `GET /publicaciones`, `GET /publicaciones/:id` | Público | Oculta por moderación → 404; nunca correo ni detalle reservado (anti-fuga) | `catalogo.db-spec`, `moderacion.db-spec`, `api.db-spec` |
+| `GET /publicaciones`, `GET /publicaciones/:id` | Público | Oculta → 404, salvo a moderación y a su autor mientras está en revisión; nunca correo ni detalle reservado (anti-fuga) | `catalogo.db-spec`, `moderacion.db-spec`, `api.db-spec` |
 | `POST /publicaciones` | Sesión | Sin sesión 401 | `gestion.db-spec` |
 | `PUT /publicaciones/:id` | Autor | Otra persona 403; estado final 409 | `gestion.db-spec`, `gestion.service.spec` |
 | `DELETE /publicaciones/:id` | Autor, moderador o admin | Otro usuario 403; un moderador sí | `gestion.db-spec` |
 | `POST /publicaciones/:id/imagenes`, `DELETE …/imagenes/:orden` | Autor | Sin sesión 401; otra persona 403 | `imagenes.db-spec`, `imagenes.service.spec` |
-| `GET /imagenes/…` | Público | Publicación oculta → 404; `..%2F..%2F.env` → 404 | `imagenes.db-spec` |
+| `GET /imagenes/…` | Público | Publicación oculta → 404 (mismas excepciones que su ficha); `..%2F..%2F.env` → 404 | `imagenes.db-spec` |
 | `GET /publicaciones/:id/coincidencias` | Autor | Sin sesión 401; otro usuario 403 | `api.db-spec` |
 | `POST /publicaciones/:id/reclamaciones` | Sesión (no el autor) | Sin sesión 401; el autor no reclama lo suyo (409 `RECLAMACION_PROPIA`) | `api.db-spec`, `reclamaciones.db-spec`, `reclamaciones.service.spec` |
 | `GET /publicaciones/:id/reclamaciones` (con el detalle reservado) | Autor | Tercero 403; **solo** aquí aparece el detalle reservado (anti-fuga) | `api.db-spec` |

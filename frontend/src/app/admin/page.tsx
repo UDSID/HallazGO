@@ -117,7 +117,14 @@ export default async function AdminPage() {
               <p>
                 <strong>Motivo:</strong> {r.motivo}
               </p>
-              <AccionesModeracion reporteId={r.id} />
+              {r.publicacion.oculta && (
+                <p className="note note-info">
+                  <strong>Oculta por 5 reportes, en revisión.</strong> No aparece en el catálogo
+                  hasta que decidas, y tu decisión cierra todos sus reportes pendientes. El autor no
+                  lo sabe.
+                </p>
+              )}
+              <AccionesModeracion reporteId={r.id} oculta={r.publicacion.oculta} />
             </div>
           ))
         )}

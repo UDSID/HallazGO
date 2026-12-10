@@ -239,7 +239,7 @@ Sirve la foto de perfil (la URL viene en `foto_url`).
 Las tres salen del usuario del **token**: no hay forma de pedir las de otra persona. Sin paginación (una persona tiene pocas). Sin sesión → `401 NO_AUTENTICADO`.
 
 ### `GET /usuarios/me/publicaciones` · sesión
-Todas mis publicaciones, **en cualquier estado** y aunque estén ocultas por moderación, de la más reciente a la más antigua. Misma forma que una fila de `GET /publicaciones`, más `oculta` y las reclamaciones por revisar:
+Todas mis publicaciones, **en cualquier estado** y aunque estén ocultas por moderación, de la más reciente a la más antigua (`oculta` es `true` solo si la ocultó un moderador; si está en revisión por reportes no se le revela). Misma forma que una fila de `GET /publicaciones`, más `oculta` y las reclamaciones por revisar:
 
 ```json
 [
@@ -376,7 +376,7 @@ Ficha de detalle (RF-17).
 }
 ```
 **Acciones según quién mira:** el frontend compara `usuario.id` con el id de la sesión. Si es el autor, muestra "Editar", "Retirar", "Ver reclamaciones" y "Coincidencias"; si no, "Reclamar" (solo en ENCONTRADO y ACTIVA) y "Reportar". Un visitante ve la ficha completa pero ninguna acción: en su lugar, una invitación a ingresar.
-Errores: `404 PUBLICACION_NO_ENCONTRADA` (también si está oculta).
+Errores: `404 PUBLICACION_NO_ENCONTRADA` (también si está oculta). Excepciones: un moderador o admin la ve siempre, con `"oculta": true`; y el autor ve la suya mientras está en revisión por reportes, sin ninguna marca.
 
 ---
 
@@ -460,7 +460,7 @@ Quita la imagen en esa posición (1 a 5). Respuesta: `{ "orden": 2, "borrada": t
 Errores: `404 IMAGEN_NO_ENCONTRADA`, `403`, `404`.
 
 ### `GET /imagenes/publicaciones/:id/:archivo` · público
-Sirve la imagen. Las URL vienen listas en `url` y `url_miniatura`: el frontend las usa tal cual, con `loading="lazy"` (RNF-02). Si la publicación está oculta, `404`.
+Sirve la imagen. Las URL vienen listas en `url` y `url_miniatura`: el frontend las usa tal cual, con `loading="lazy"` (RNF-02). Si la publicación está oculta, `404` (salvo para quien puede ver su ficha, §6).
 
 ---
 
@@ -638,6 +638,7 @@ Reportar una publicación (RF-26).
 { "id_publicacion": 41, "motivo": "La foto muestra el número del documento" }
 ```
 `motivo`: 5 a 500 caracteres. Respuesta `201`: `{ "id": 3 }`.
+**A las 5 personas, la publicación se oculta sola** hasta que un moderador decida. No cuentan quienes ya tuvieron un reporte descartado sobre ella. Es silencioso: al autor no se le avisa, y la sigue viendo como siempre.
 Errores: `409 REPORTE_PROPIO`, `409 REPORTE_DUPLICADO` (ya tiene uno pendiente sobre esa publicación), `404 PUBLICACION_NO_ENCONTRADA`.
 
 ---
@@ -670,7 +671,7 @@ Bandeja de reportes, los más viejos primero. `?estado=PENDIENTE` (por defecto),
 { "decision": "OCULTAR", "motivo": "La foto muestra datos personales" }
 ```
 - `OCULTAR`: oculta la publicación (desaparece del catálogo y del detalle), resuelve **todos** los reportes pendientes de esa publicación y avisa al autor con el motivo.
-- `DESCARTAR`: el reporte queda descartado; la publicación sigue visible.
+- `DESCARTAR`: el reporte queda descartado; la publicación sigue visible. Si estaba oculta por reportes (`publicacion.oculta: true`), **vuelve a mostrarse** y se descartan todos sus pendientes.
 
 Respuesta `204`. Errores: `409 REPORTE_RESUELTO`, `404 REPORTE_NO_ENCONTRADO`.
 Para retirar una publicación del todo: `DELETE /publicaciones/:id` (los moderadores pueden).

@@ -134,6 +134,32 @@ describe('GET /api/imagenes/…', () => {
     await http.get(img.url).expect(404);
   });
 
+  it('en revisión por reportes: la ven su autor y moderación (sin caché); los demás no', async () => {
+    const { subir, pub, auth } = await escenario();
+    const [img] = (await subir(1).expect(201)).body;
+    const otra = await crearUsuario(prisma);
+    await prisma.publicacion.update({ where: { id: pub.id }, data: { oculta: true } });
+    await prisma.reporte.create({
+      data: { id_publicacion: pub.id, id_reportante: otra.id, motivo: 'contenido indebido' },
+    });
+    const mod = await crearUsuario(prisma);
+    await prisma.usuario.update({ where: { id: mod.id }, data: { rol: 'MODERADOR' } });
+    const sesion = async (id: number) =>
+      `Bearer ${await app.get(JwtService).signAsync({ sub: id, rol: 'USUARIO' })}`;
+
+    const suya = await http.get(img.url).set('Authorization', auth).expect(200);
+    expect(suya.headers['cache-control']).toBe('private, no-store');
+    await http
+      .get(img.url)
+      .set('Authorization', await sesion(mod.id))
+      .expect(200);
+    await http
+      .get(img.url)
+      .set('Authorization', await sesion(otra.id))
+      .expect(404);
+    await http.get(img.url).expect(404);
+  });
+
   it('no se puede pedir nada fuera de las imágenes (../ ni otros nombres) → 404', async () => {
     await http.get('/api/imagenes/publicaciones/1/..%2F..%2F.env').expect(404);
     await http.get('/api/imagenes/publicaciones/1/cualquier-cosa.png').expect(404);
