@@ -1,3 +1,5 @@
+import type { UsuarioSesion } from '../../comun/autorizacion/roles.js';
+import { visiblePara } from './visibilidad.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../lib/prisma/prisma.service.js';
 import type { Tx } from './publicaciones.repository.js';
@@ -52,10 +54,9 @@ export class ImagenesRepository {
     });
   }
 
-  // ¿Se puede mostrar esta imagen al público? No, si la publicación está oculta
-  // por moderación (o no existe).
-  async publicacionVisible(id: number): Promise<boolean> {
-    const p = await this.prisma.publicacion.findUnique({ where: { id }, select: { oculta: true } });
-    return p !== null && !p.oculta;
+  // ¿Esta persona (o cualquiera, sin `usuario`) puede ver las imágenes de la publicación?
+  // Misma regla que la ficha: visibilidad.ts.
+  async publicacionVisible(id: number, usuario?: UsuarioSesion): Promise<boolean> {
+    return (await this.prisma.publicacion.count({ where: { id, ...visiblePara(usuario) } })) > 0;
   }
 }

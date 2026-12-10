@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import type { UsuarioSesion } from '../../comun/autorizacion/roles.js';
 import { ErrorApp } from '../../comun/errores/error-app.js';
 import {
   CatalogoRepository,
@@ -6,6 +7,7 @@ import {
   type FiltrosCatalogo,
   type ItemCatalogo,
 } from './catalogo.repository.js';
+import { esModeracion } from './visibilidad.js';
 
 export const LIMITE_POR_DEFECTO = 20;
 export const LIMITE_MAXIMO = 50; // §8: ?limite=… nunca más de 50
@@ -45,8 +47,12 @@ export class CatalogoService {
   }
 
   // GET /publicaciones/:id (§8): sin detalle reservado ni datos de contacto.
-  async detalle(id: number): Promise<DetallePublicacion> {
-    const publicacion = await this.repo.detalle(id);
+  // `oculta: true` solo le llega a moderación: al autor no se le revela.
+  async detalle(
+    id: number,
+    usuario?: UsuarioSesion,
+  ): Promise<DetallePublicacion & { oculta?: true }> {
+    const publicacion = await this.repo.detalle(id, usuario);
     if (!publicacion) {
       throw new ErrorApp(
         HttpStatus.NOT_FOUND,
@@ -54,6 +60,7 @@ export class CatalogoService {
         'La publicación no existe.',
       );
     }
-    return publicacion;
+    const { oculta, ...publica } = publicacion;
+    return oculta && esModeracion(usuario) ? { ...publica, oculta: true } : publica;
   }
 }

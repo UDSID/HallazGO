@@ -72,6 +72,8 @@ test('publicar → buscar → reclamar → aceptar → conversar → entregar', 
   });
 
   await test.step('conversan por el chat interno, sin datos de contacto (RF-20, RF-22)', async () => {
+    // El aviso de responsabilidad sale una vez a cada persona, antes de poder escribir.
+    await autora.getByRole('button', { name: 'Entendido' }).click();
     await autora.getByPlaceholder('Escribe un mensaje…').fill('Hola, lo tengo. ¿Mañana a las 10?');
     await autora.getByRole('button', { name: 'Enviar' }).click();
     await expect(autora.getByText('Hola, lo tengo. ¿Mañana a las 10?')).toBeVisible();
@@ -81,6 +83,7 @@ test('publicar → buscar → reclamar → aceptar → conversar → entregar', 
     await reclamante.getByText(titulo).click();
     await reclamante.waitForURL((u) => u.pathname === urlChat); // el enlace trae ?publicacion=…
     await expect(reclamante.getByText('Hola, lo tengo. ¿Mañana a las 10?')).toBeVisible();
+    await reclamante.getByRole('button', { name: 'Entendido' }).click();
     await reclamante.getByPlaceholder('Escribe un mensaje…').fill('¡Perfecto, gracias!');
     await reclamante.getByRole('button', { name: 'Enviar' }).click();
     await expect(reclamante.getByText('¡Perfecto, gracias!')).toBeVisible();

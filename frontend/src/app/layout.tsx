@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         <footer style={{ borderTop: '1px solid var(--line)', background: 'var(--surface)' }}>
           <div className="wrap small muted flex flex-wrap justify-between gap-2 py-5">
-            <span>HallazGO UD · Universidad Distrital Francisco José de Caldas</span>
+            <span>HallazGO UD - SID</span>
             <span className="flex gap-4">
               {(await puedeVerEstado()) && (
                 <Link href="/estado" className="link">

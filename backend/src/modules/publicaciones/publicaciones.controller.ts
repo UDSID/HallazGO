@@ -27,8 +27,11 @@ export class PublicacionesController {
 
   // Público (RF-17): sin detalle reservado ni datos de contacto.
   @Get(':id')
-  detalle(@Param('id', new ValidacionZod(esquemaId)) id: number) {
-    return this.catalogo.detalle(id);
+  detalle(
+    @Param('id', new ValidacionZod(esquemaId)) id: number,
+    @UsuarioActual() usuario: UsuarioSesion | undefined,
+  ) {
+    return this.catalogo.detalle(id, usuario);
   }
 
   // Solo el autor (RF-23).

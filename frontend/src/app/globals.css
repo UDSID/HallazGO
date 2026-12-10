@@ -306,6 +306,24 @@
     border-radius: 14px;
     padding: 18px;
   }
+  .aviso-chat {
+    margin: auto;
+    width: min(460px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--fg);
+  }
+  .aviso-chat::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  .aviso-chat p {
+    margin-block: 12px 20px;
+  }
+  .aviso-chat .btn {
+    width: 100%;
+  }
   .note {
     border-radius: 10px;
     padding: 10px 14px;

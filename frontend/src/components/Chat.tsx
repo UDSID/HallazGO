@@ -6,6 +6,7 @@ import { ErrorApi, llamarApi } from '@/lib/api/cliente';
 import { formatearFechaHora } from '@/lib/formato';
 import { type EstadoEntrega, estadoEntrega } from '@/lib/entrega';
 import type { Mensaje, ReclamacionDetalle } from '@/lib/tipos';
+import { AvisoChat } from './AvisoChat';
 
 type Props = {
   reclamacionId: number;
@@ -120,6 +121,7 @@ export function Chat({
 
   return (
     <div className="chat-layout">
+      {!cerrado && <AvisoChat reclamacionId={reclamacionId} miId={miId} />}
       <div className="chat">
         <div
           ref={log}

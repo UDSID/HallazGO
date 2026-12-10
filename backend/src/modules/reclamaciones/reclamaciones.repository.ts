@@ -1,3 +1,4 @@
+import { visiblePara } from '../publicaciones/visibilidad.js';
 import { Injectable } from '@nestjs/common';
 import type { estado_reclamacion } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../lib/prisma/prisma.service.js';
@@ -34,9 +35,11 @@ export class ReclamacionesRepository {
     return this.prisma.$transaction(trabajo);
   }
 
-  publicacion(id: number): Promise<PublicacionReclamable | null> {
+  // Con `id_autor`, también la suya en revisión por reportes (publicaciones/visibilidad.ts).
+  publicacion(id: number, id_autor?: number): Promise<PublicacionReclamable | null> {
+    const quien = id_autor === undefined ? undefined : { id: id_autor, rol: 'USUARIO' as const };
     return this.prisma.publicacion.findFirst({
-      where: { id, oculta: false },
+      where: { id, ...visiblePara(quien) },
       select: { titulo: true, tipo: true, estado: true, id_usuario: true },
     });
   }

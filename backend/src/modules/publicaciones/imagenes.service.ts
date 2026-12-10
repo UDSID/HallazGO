@@ -1,3 +1,4 @@
+import type { UsuarioSesion } from '../../comun/autorizacion/roles.js';
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ErrorApp } from '../../comun/errores/error-app.js';
@@ -140,16 +141,20 @@ export class ImagenesService {
   }
 
   // GET /api/imagenes/<clave> — sirve la imagen desde el bucket privado.
-  async leer(clave: string) {
+  async leer(clave: string, usuario?: UsuarioSesion) {
     const noExiste = () =>
       new ErrorApp(HttpStatus.NOT_FOUND, 'IMAGEN_NO_ENCONTRADA', 'La imagen no existe.');
     const coincide = CLAVE_VALIDA.exec(clave);
     if (!coincide) throw noExiste();
-    // Una publicación oculta por moderación no muestra sus imágenes (404, no 403:
-    // así no se revela que existe).
-    if (!(await this.repo.publicacionVisible(Number(coincide[1])))) throw noExiste();
+    // Una publicación oculta no muestra sus imágenes (404, no 403: así no se revela que
+    // existe), salvo a moderación y a su autor (visibilidad.ts).
+    const id = Number(coincide[1]);
+    const publica = await this.repo.publicacionVisible(id);
+    if (!publica && !(usuario && (await this.repo.publicacionVisible(id, usuario)))) {
+      throw noExiste();
+    }
     const archivo = await this.almacenamiento.leer(clave);
     if (!archivo) throw noExiste();
-    return archivo;
+    return { ...archivo, publica };
   }
 }

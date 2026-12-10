@@ -11,12 +11,14 @@ function armar(o: {
   crear?: () => Promise<{ id: number }>;
   bloqueado?: Partial<ReporteBloqueado> | null;
   reportes?: { fecha: Date }[];
+  personas?: number;
 }) {
   const llamadas: string[] = [];
   const repo = {
-    publicacion: async () =>
+    bloquearPublicacion: async () =>
       o.publicacion === undefined ? { id_usuario: 1, oculta: false } : o.publicacion,
     crearReporte: o.crear ?? (async () => ({ id: 7 })),
+    contarReportantes: async () => o.personas ?? 1,
     listar: async () => o.reportes ?? [],
     enTransaccion: async <T>(t: (tx: unknown) => Promise<T>) => t('tx'),
     bloquear: async () =>
@@ -28,13 +30,17 @@ function armar(o: {
             id_publicacion: 3,
             id_autor: 1,
             titulo: 'Termo',
+            oculta: false,
             ...o.bloqueado,
           },
     ocultar: async () => {
       llamadas.push('ocultar');
     },
-    resolverPendientesDe: async () => {
-      llamadas.push('resolver-todos');
+    mostrar: async () => {
+      llamadas.push('mostrar');
+    },
+    resolverPendientesDe: async (_tx: unknown, _p: number, _m: number, e: string) => {
+      llamadas.push(`todos:${e}`);
     },
     resolver: async (_tx: unknown, _id: number, e: string) => {
       llamadas.push(`reporte:${e}`);
@@ -60,6 +66,7 @@ describe('ModeracionService.reportar', () => {
     [null, 'PUBLICACION_NO_ENCONTRADA'],
     [{ id_usuario: 1, oculta: true }, 'PUBLICACION_NO_ENCONTRADA'], // oculta = no existe
     [{ id_usuario: 2, oculta: false }, 'REPORTE_PROPIO'],
+    [{ id_usuario: 2, oculta: true }, 'REPORTE_PROPIO'], // no delata que está en revisión
   ])('publicación %j → %s', async (publicacion, codigo) => {
     await expect(armar({ publicacion }).servicio.reportar(datos)).rejects.toMatchObject({ codigo });
   });
@@ -75,6 +82,26 @@ describe('ModeracionService.reportar', () => {
       },
     });
     await expect(servicio.reportar(datos)).rejects.toMatchObject({ codigo: 'REPORTE_DUPLICADO' });
+  });
+});
+
+describe('ocultar sola al juntar reportes', () => {
+  it('con 4 personas no pasa nada', async () => {
+    const { servicio, llamadas } = armar({ personas: 4 });
+    await servicio.reportar(datos);
+    expect(llamadas).toEqual([]);
+  });
+
+  it('con 5 se oculta y se audita, SIN avisar al autor', async () => {
+    const { servicio, llamadas } = armar({ personas: 5 });
+    await servicio.reportar(datos);
+    expect(llamadas).toEqual(['ocultar', 'auditoria:MODERACION_OCULTAR_AUTO']);
+  });
+
+  it('DESCARTAR una que estaba oculta: la muestra y descarta TODOS sus reportes', async () => {
+    const { servicio, llamadas } = armar({ bloqueado: { oculta: true } });
+    await servicio.resolver(7, 5, 'DESCARTAR', undefined);
+    expect(llamadas).toEqual(['mostrar', 'todos:DESCARTADO', 'auditoria:MODERACION_RESOLVER']);
   });
 });
 
@@ -98,7 +125,7 @@ describe('ModeracionService.resolver', () => {
     await servicio.resolver(7, 5, 'OCULTAR', 'datos personales');
     expect(llamadas).toEqual([
       'ocultar',
-      'resolver-todos',
+      'todos:RESUELTO',
       'auditoria:MODERACION_OCULTAR',
       'aviso:MODERACION->1',
     ]);

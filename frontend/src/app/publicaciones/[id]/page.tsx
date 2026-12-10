@@ -82,6 +82,17 @@ export default async function DetallePublicacionPage({ params }: Props) {
         ← Volver al catálogo
       </Link>
 
+      {p.oculta && (
+        <p className="note note-info" role="status">
+          <strong>Publicación oculta.</strong> Solo la ve moderación. Si tiene reportes pendientes,
+          decide qué hacer con ella en{' '}
+          <Link href="/admin" className="underline">
+            Administración
+          </Link>
+          .
+        </p>
+      )}
+
       <div className="detail">
         <Galeria imagenes={p.imagenes} titulo={p.titulo} icono={icono} />
 
@@ -136,6 +147,7 @@ export default async function DetallePublicacionPage({ params }: Props) {
 
           {usuario &&
             !esAutor &&
+            !p.oculta &&
             p.tipo === 'ENCONTRADO' &&
             (miReclamacion ? (
               <div className="panel stack">
@@ -158,7 +170,7 @@ export default async function DetallePublicacionPage({ params }: Props) {
             ))}
 
           {/* "¡Lo tengo!" (pregunta 13.1): abre el asistente de hallazgo ya prellenado. */}
-          {usuario && !esAutor && p.tipo === 'PERDIDO' && p.estado === 'ACTIVA' && (
+          {usuario && !esAutor && !p.oculta && p.tipo === 'PERDIDO' && p.estado === 'ACTIVA' && (
             <div className="panel stack">
               <p className="small">
                 ¿Tienes este objeto? Publica el hallazgo y le avisaremos a {p.usuario.nombre}.
@@ -169,7 +181,7 @@ export default async function DetallePublicacionPage({ params }: Props) {
             </div>
           )}
 
-          {usuario && !esAutor && <BotonReportar publicacionId={p.id} />}
+          {usuario && !esAutor && !p.oculta && <BotonReportar publicacionId={p.id} />}
         </div>
       </div>
 
